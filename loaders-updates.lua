@@ -311,76 +311,77 @@ local function make_loader_item(input)
   return data.raw.item[input.name]
 end
 
-AAILoaders = AAILoaders or {}
-AAILoaders.loader_count = 0
+AAILoaders = setmetatable({loader_count = 0}, {
+  __newindex = function(self)
+    rawset(self, "make_tier", function(input)
+      if not input.name then
+        debug_log("AAI Loader Error: name field is required.")
+        return
+      end
 
-function AAILoaders.make_tier(input)
+      debug_log("Beginning to create AAI Loader: " .. input.name)
 
-  if not input.name then
-    debug_log("AAI Loader Error: name field is required.")
-    return
+      if input.name == "" then
+        -- Basic loader will get this name
+        input.name = "aai-loader"
+      else
+        input.name = "aai-" .. input.name .. "-loader"
+      end
+
+      if not input.transport_belt then
+        debug_log ("Error: no transport belt name provided; `transport_belt` field is required.")
+        return
+      elseif not data.raw['transport-belt'][input.transport_belt] then
+        debug_log ("Error: bad transport belt name provided; `transport_belt` field is required.")
+        return
+      end
+      input.transport_belt = data.raw['transport-belt'][input.transport_belt]
+
+      if not input.recipe then
+        debug_log ("Error: `recipe` field is required.")
+        return
+      end
+
+      if not input.speed then
+        debug_log ("No speed input provided: using value from transport belt.")
+      end
+
+      if not input.color then
+        debug_log ("No color input provided: using default color.")
+        input.color = { r = 1.0, g = 1.0, b = 1.0 }
+      end
+
+      if not input.technology then
+        if not data.raw.technology[input.name] then
+          debug_log("No technology input provided: loaders won't be avaivable to unlock.")
+        else
+          debug_log(string.format("No `technology` field provided: loaders will be added to existing tecnology: %s.", input.name))
+        end
+      end
+
+      if input.localise then
+        input.localised_name = {
+          "aai-loader.loader-name",
+          (input.transport_belt.localised_name or {"entity-name." .. input.transport_belt.name})
+        }
+      end
+      --refine the escape clauses some more? add validation to the input beyond it's existance?
+
+      AAILoaders.loader_count = AAILoaders.loader_count + 1
+      input.count = AAILoaders.loader_count
+
+      local entity = make_loader_entity(input)
+      local item = make_loader_item(input)
+      local recipe = make_loader_recipe(input)
+      local tech = make_loader_tech(input)
+
+      if tech and recipe then
+        tech.effects = tech.effects or {}
+        table.insert(tech.effects, {type="unlock-recipe", recipe=recipe.name})
+      end
+
+      return {loader=entity, item=item, recipe=recipe, technology=tech}
+    end)
+    setmetatable(AAILoaders, nil)
   end
-
-  debug_log("Beginning to create AAI Loader: " .. input.name)
-
-  if input.name == "" then
-    -- Basic loader will get this name
-    input.name = "aai-loader"
-  else
-    input.name = "aai-" .. input.name .. "-loader"
-  end
-
-  if not input.transport_belt then
-    debug_log ("Error: no transport belt name provided; `transport_belt` field is required.")
-    return
-  elseif not data.raw['transport-belt'][input.transport_belt] then
-    debug_log ("Error: bad transport belt name provided; `transport_belt` field is required.")
-    return
-  end
-  input.transport_belt = data.raw['transport-belt'][input.transport_belt]
-
-  if not input.recipe then
-    debug_log ("Error: `recipe` field is required.")
-    return
-  end
-
-  if not input.speed then
-    debug_log ("No speed input provided: using value from transport belt.")
-  end
-
-  if not input.color then
-    debug_log ("No color input provided: using default color.")
-    input.color = { r = 1.0, g = 1.0, b = 1.0 }
-  end
-
-  if not input.technology then
-    if not data.raw.technology[input.name] then
-      debug_log("No technology input provided: loaders won't be avaivable to unlock.")
-    else
-      debug_log(string.format("No `technology` field provided: loaders will be added to existing tecnology: %s.", input.name))
-    end
-  end
-
-  if input.localise then
-    input.localised_name = {
-      "aai-loader.loader-name",
-      (input.transport_belt.localised_name or {"entity-name." .. input.transport_belt.name})
-    }
-  end
-  --refine the escape clauses some more? add validation to the input beyond it's existance?
-
-  AAILoaders.loader_count = AAILoaders.loader_count + 1
-  input.count = AAILoaders.loader_count
-
-  local entity = make_loader_entity(input)
-  local item = make_loader_item(input)
-  local recipe = make_loader_recipe(input)
-  local tech = make_loader_tech(input)
-
-  if tech and recipe then
-    tech.effects = tech.effects or {}
-    table.insert(tech.effects, {type="unlock-recipe", recipe=recipe.name})
-  end
-
-  return {loader=entity, item=item, recipe=recipe, technology=tech}
-end
+})
