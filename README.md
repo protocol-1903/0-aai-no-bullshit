@@ -6,4 +6,5 @@ For licensing concerns:
 This mod was not made with the intention to replace AAI Loaders. It does not contain any of the graphics used in the original mod. The only code borrowed from the original is the code that creates lubricant recipes if they don't already exist that was in data-updates.lua of AAI Loaders. This is required for the mod to function seamlessly because the mentioned code is not ran due to mod settings being different. This mod does not function without AAI Loaders enabled.
 If you have any other concerns regarding the license, please contact me.
 
+My mods are made 100% by humans, with no AI code or graphics.
 If you have a mod idea, let me know and I can look into it.
