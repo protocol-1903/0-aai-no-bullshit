@@ -37,10 +37,10 @@ local function make_loader_entity(input)
   local localised_description = {"entity-description.aai-loader-lubricated-shared", tostring(get_consumption(input)), tostring(get_fluid(input))}
   local fluid = data.raw.fluid[get_fluid(input)]
   local consumption = get_consumption(input)
-  local fluid_per_item = consumption / 60 / (input.speed or input.transport_belt.speed)
-  local heat_capacity = make_number(fluid.heat_capacity)
-  local fuel_value = make_number(fluid.fuel_value)
-  local energy_per_item = (fuel_value > 0 and fuel_value or heat_capacity * (fluid.default_temperature or 15)) * fluid_per_item
+  -- local fluid_per_item = consumption / 60 / (input.speed or input.transport_belt.speed)
+  -- local heat_capacity = make_number(fluid.heat_capacity)
+  -- local fuel_value = make_number(fluid.fuel_value)
+  -- local energy_per_item = (fuel_value > 0 and fuel_value or heat_capacity * (fluid.default_temperature or 15)) * fluid_per_item
 
   data:extend{{
     name = input.name,
@@ -94,11 +94,11 @@ local function make_loader_entity(input)
       west = util.empty_sprite(),
     },
     heating_energy = heating_energy,
-    energy_per_item = tostring(energy_per_item) .. "J",
+    energy_per_item = "0J", -- todo use tostring(energy_per_item) .. "J"
     energy_source = {
       type = "fluid",
       fluid_box = {
-        volume = 100,
+        volume = 100 + consumption,
         pipe_covers = table.deepcopy(pipecovers),
         pipe_connections = {
           {position={0, 0}, direction=defines.direction.east},
@@ -315,11 +315,11 @@ AAILoaders = setmetatable({loader_count = 0}, {
   __newindex = function(self)
     rawset(self, "make_tier", function(input)
       if not input.name then
-        debug_log("AAI Loader Error: name field is required.")
+        error("Simple AAI Loader Error: name field is required.")
         return
       end
 
-      debug_log("Beginning to create AAI Loader: " .. input.name)
+      log("Beginning to create Simple AAI Loader: " .. input.name)
 
       if input.name == "" then
         -- Basic loader will get this name
@@ -329,40 +329,40 @@ AAILoaders = setmetatable({loader_count = 0}, {
       end
 
       if not input.transport_belt then
-        debug_log ("Error: no transport belt name provided; `transport_belt` field is required.")
+        error("Error: no transport belt name provided; `transport_belt` field is required.")
         return
       elseif not data.raw['transport-belt'][input.transport_belt] then
-        debug_log ("Error: bad transport belt name provided; `transport_belt` field is required.")
+        error("Error: bad transport belt name provided; `transport_belt` field is required.")
         return
       end
       input.transport_belt = data.raw['transport-belt'][input.transport_belt]
 
       if not input.recipe then
-        debug_log ("Error: `recipe` field is required.")
+        error("Error: `recipe` field is required.")
         return
       end
 
       if not input.speed then
-        debug_log ("No speed input provided: using value from transport belt.")
+        log("No speed input provided: using value from transport belt.")
       end
 
       if not input.color then
-        debug_log ("No color input provided: using default color.")
+        log("No color input provided: using default color.")
         input.color = { r = 1.0, g = 1.0, b = 1.0 }
       end
 
       if not input.technology then
         if not data.raw.technology[input.name] then
-          debug_log("No technology input provided: loaders won't be avaivable to unlock.")
+          log("No technology input provided: loaders won't be avaivable to unlock.")
         else
-          debug_log(string.format("No `technology` field provided: loaders will be added to existing tecnology: %s.", input.name))
+          log(string.format("No `technology` field provided: loaders will be added to existing tecnology: %s.", input.name))
         end
       end
 
       if input.localise then
         input.localised_name = {
           "aai-loader.loader-name",
-          (input.transport_belt.localised_name or {"entity-name." .. input.transport_belt.name})
+          input.transport_belt.localised_name or {"entity-name." .. input.transport_belt.name}
         }
       end
       --refine the escape clauses some more? add validation to the input beyond it's existance?
