@@ -1,8 +1,8 @@
 {
-  "name": "0-aai-simple",
+  "name": "0-aai-no-bullshit",
   "version": "1.0.0",
-  "title": "AAI Simple Loaders",
-  "description": "AAI Loaders with simplified (read: nonexistant) runtime scripting to improve performance. Builds on AAI Loaders, cannot run on it's own.",
+  "title": "AAI Loaders: Well Lubricated",
+  "description": "AAI Loaders with improved performance in lubricant mode, and better integration with other mods. Builds on AAI Loaders, cannot run on it's own.",
   "author": "protocol_1903",
   "contact": "https://discord.gg/K3fXMGVc4z",
   "factorio_version": "2.0",
