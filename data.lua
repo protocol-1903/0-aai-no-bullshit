@@ -1,57 +1,70 @@
 local item_sounds = require("__base__.prototypes.item_sounds")
 
-local sprite_shift = {0, -0.15}
-local shadow_shift = {0.4, 0.15}
-local graphics_path = "__aai-loaders__/graphics/"
-local dark_suffix = "_dark"
-
 local heating_energy = data.raw["assembling-machine"]["assembling-machine-1"] and data.raw["assembling-machine"]["assembling-machine-1"].heating_energy or nil
 
 local pipecovers = pipecoverspictures()
 pipecovers.north = util.empty_sprite()
 
-local function get_fluid(input)
-  return input.fluid or "lubricant"
-end
+-- not actually setting the value. just tricking everything else into thinking i did.
+settings.startup["aai-loaders-mode"].value = "lubricated"
 
 local function get_consumption(input)
   return math.ceil(math.max(0.1, input.fluid_per_minute or 1) * 100) / 100
 end
 
-local function make_number(energy)
-  if not energy then return 1000 end
-  local mult = energy:sub(tonumber(energy:sub(1,-2)) and -1 or -2, tonumber(energy:sub(1,-2)) and -1 or -2)
-  return (tonumber(energy:sub(1,-2)) or tonumber(energy:sub(1,-3))) / (energy:sub(-1) == "W" and 60 or 1) * 10^(
-    mult == "k" and 3 or mult == "M" and 6 or
-    mult == "G" and 9 or mult == "T" and 12 or
-    mult == "P" and 15 or mult == "E" and 18 or
-    mult == "Z" and 21 or mult == "Y" and 24 or
-    mult == "R" and 27 or mult == "Q" and 30 or 1
-  )
+require "__perel__/util/general"
+
+perel.postprocess = perel.postprocess or {}
+
+local custom_loaders = {}
+
+perel.postprocess["aai-no-bullshit-consumption-calculations"] = function()
+  for name, input in pairs(custom_loaders) do
+    local prototype = data.raw["loader-1x1"][name]
+    if prototype then
+      local fluid = data.raw.fluid[input.fluid or "lubricant"]
+      local consumption = get_consumption(input)
+      local fluid_per_item = consumption / 60 / ((input.speed or input.transport_belt.speed) * 8 * 60)
+      local heat_capacity = perel.parse_power(fluid.heat_capacity or "1kJ") / 60
+      local fuel_value = perel.parse_power(fluid.fuel_value or "0J") / 60
+      local energy_per_item
+      if fuel_value > 0 then
+        energy_per_item = fuel_value * fluid_per_item
+        prototype.energy_source.burns_fluid = true
+      elseif (input.max_temperature or fluid.max_temperature or fluid.default_temperature) > fluid.default_temperature then
+        energy_per_item = ((input.max_temperature or fluid.max_temperature) - fluid.default_temperature) * heat_capacity * fluid_per_item
+        prototype.energy_source.maximum_temperature = (input.max_temperature or fluid.max_temperature)
+      else
+        energy_per_item = fluid_per_item
+        fluid.fuel_value = "1J"
+        prototype.energy_source.burns_fluid = true
+      end
+      prototype.energy_per_item = energy_per_item .. "J"
+    end
+  end
 end
 
-
 local function make_loader_entity(input)
-  local suffix = input.dark and dark_suffix or ""
+  local suffix = input.dark and "_dark" or ""
   local structure = input.structure or "loader"
-  local localised_description = {"entity-description.aai-loader-lubricated-shared", tostring(get_consumption(input)), tostring(get_fluid(input))}
-  local fluid = data.raw.fluid[get_fluid(input)]
-  local consumption = get_consumption(input)
-  -- local fluid_per_item = consumption / 60 / (input.speed or input.transport_belt.speed)
-  -- local heat_capacity = make_number(fluid.heat_capacity)
-  -- local fuel_value = make_number(fluid.fuel_value)
-  -- local energy_per_item = (fuel_value > 0 and fuel_value or heat_capacity * (fluid.default_temperature or 15)) * fluid_per_item
+  local localised_description = {
+    "entity-description.aai-loader-lubricated-shared",
+    tostring(get_consumption(input)),
+    input.fluid or "lubricant"
+  }
+
+  custom_loaders[input.name] = input
 
   data:extend{{
     name = input.name,
     type = "loader-1x1",
     icons = {
       {
-        icon = graphics_path .. "icons/" .. (input.icon or "loader") .. suffix .. ".png",
+        icon = "__aai-loaders__/graphics/icons/" .. (input.icon or "loader") .. suffix .. ".png",
         icon_size = 64
       },
       {
-        icon = graphics_path .. "icons/" .. (input.icon or "loader") .. "_mask" .. suffix .. ".png",
+        icon = "__aai-loaders__/graphics/icons/" .. (input.icon or "loader") .. "_mask" .. suffix .. ".png",
         icon_size = 64,
         tint = input.color
       }
@@ -94,17 +107,17 @@ local function make_loader_entity(input)
       west = util.empty_sprite(),
     },
     heating_energy = heating_energy,
-    energy_per_item = "0J", -- todo use tostring(energy_per_item) .. "J"
+    energy_per_item = "0J",
     energy_source = {
       type = "fluid",
       fluid_box = {
-        volume = 100 + consumption,
+        volume = 100,
         pipe_covers = table.deepcopy(pipecovers),
         pipe_connections = {
           {position={0, 0}, direction=defines.direction.east},
           {position={0, 0}, direction=defines.direction.west}
         },
-        filter = fluid.name
+        filter = input.fluid or "lubricant"
       },
       scale_fluid_usage = true
     },
@@ -127,26 +140,26 @@ local function make_loader_entity(input)
       direction_in = {
         sheets = {
            {
-            filename = graphics_path .. "entity/loader/" .. structure .. "_shadows.png",
+            filename = "__aai-loaders__/graphics/entity/loader/" .. structure .. "_shadows.png",
             priority = "extra-high",
-            shift = shadow_shift,
+            shift = {0.4, 0.15},
             width = 138,
             height = 79,
             scale = 0.5,
             draw_as_shadow = true
           },
           {
-            filename = graphics_path .. "entity/loader/" .. structure .. suffix .. ".png",
+            filename = "__aai-loaders__/graphics/entity/loader/" .. structure .. suffix .. ".png",
             priority = "extra-high",
-            shift = sprite_shift,
+            shift = {0, -0.15},
             width = 99,
             height = 117,
             scale = 0.5
           },
           {
-            filename = graphics_path .. "entity/loader/" .. structure .. "_tint" .. suffix .. ".png",
+            filename = "__aai-loaders__/graphics/entity/loader/" .. structure .. "_tint" .. suffix .. ".png",
             priority = "extra-high",
-            shift = sprite_shift,
+            shift = {0, -0.15},
             width = 99,
             height = 117,
             scale = 0.5,
@@ -157,9 +170,9 @@ local function make_loader_entity(input)
       direction_out = {
         sheets = {
           {
-            filename = graphics_path .. "entity/loader/" .. structure .. "_shadows.png",
+            filename = "__aai-loaders__/graphics/entity/loader/" .. structure .. "_shadows.png",
             priority = "extra-high",
-            shift = shadow_shift,
+            shift = {0.4, 0.15},
             width = 138,
             height = 79,
             y = 79,
@@ -167,18 +180,18 @@ local function make_loader_entity(input)
             draw_as_shadow = true,
           },
           {
-            filename = graphics_path .. "entity/loader/" .. structure .. suffix .. ".png",
+            filename = "__aai-loaders__/graphics/entity/loader/" .. structure .. suffix .. ".png",
             priority = "extra-high",
-            shift = sprite_shift,
+            shift = {0, -0.15},
             width = 99,
             height = 117,
             y = 117,
             scale = 0.5
           },
           {
-            filename = graphics_path .. "entity/loader/" .. structure .. "_tint" .. suffix .. ".png",
+            filename = "__aai-loaders__/graphics/entity/loader/" .. structure .. "_tint" .. suffix .. ".png",
             priority = "extra-high",
-            shift = sprite_shift,
+            shift = {0, -0.15},
             width = 99,
             height = 117,
             y = 117,
@@ -189,9 +202,9 @@ local function make_loader_entity(input)
       },
       frozen_patch_in = {
         sheet = {
-          filename = graphics_path .. "entity/loader/frozen/" .. structure .. ".png",
+          filename = "__aai-loaders__/graphics/entity/loader/frozen/" .. structure .. ".png",
           priority = "extra-high",
-          shift = sprite_shift,
+          shift = {0, -0.15},
           width = 99,
           height = 117,
           scale = 0.5
@@ -199,9 +212,9 @@ local function make_loader_entity(input)
       },
       frozen_patch_out = {
         sheet = {
-          filename = graphics_path .. "entity/loader/frozen/" .. structure .. ".png",
+          filename = "__aai-loaders__/graphics/entity/loader/frozen/" .. structure .. ".png",
           priority = "extra-high",
-          shift = sprite_shift,
+          shift = {0, -0.15},
           width = 99,
           height = 117,
           y = 117,
@@ -222,7 +235,7 @@ local function make_loader_recipe(input)
   data:extend{{
     name = recipe_template.name or input.name,
     type = "recipe",
-    category = recipe_template.crafting_category,
+    categories = recipe_template.categories,
     order = input.order or string.format("d[loader]-a%02d[%s]", input.count, input.name),
     localised_name = input.localised_name,
     ingredients = recipe_template.ingredients or {},
@@ -235,22 +248,26 @@ local function make_loader_recipe(input)
 end
 
 local function make_loader_tech(input)
-  local suffix = input.dark and dark_suffix or ""
+  local suffix = input.dark and "_dark" or ""
   local name = input.technology and input.technology.name or input.name
 
   if not data.raw.technology[name] and input.technology then
-    local localised_description = {"technology-description.aai-loader-lubricated-shared", tostring(get_consumption(input)), tostring(get_fluid(input))}
+    local localised_description = {
+      "technology-description.aai-loader-lubricated-shared",
+      tostring(get_consumption(input)),
+      input.fluid or "lubricant"
+    }
 
     local tech = {
       name = name,
       type = "technology",
       icons = {
         {
-          icon = graphics_path .. "technology/loader-tech-icon" .. suffix .. ".png" ,
+          icon = "__aai-loaders__/graphics/technology/loader-tech-icon" .. suffix .. ".png" ,
           icon_size = 256
         },
         {
-          icon = graphics_path .. "technology/loader-tech-icon_mask" .. suffix .. ".png",
+          icon = "__aai-loaders__/graphics/technology/loader-tech-icon_mask" .. suffix .. ".png",
           icon_size = 256, tint = input.color}
       },
       order = input.order or string.format("d[loader]-a%02d[%s]", input.count, input.name),
@@ -278,19 +295,23 @@ local function make_loader_tech(input)
 end
 
 local function make_loader_item(input)
-  local suffix = input.dark and dark_suffix or ""
-  local localised_description = {"entity-description.aai-loader-lubricated-shared", tostring(get_consumption(input)), tostring(get_fluid(input))}
+  local suffix = input.dark and "_dark" or ""
+  local localised_description = {
+    "entity-description.aai-loader-lubricated-shared",
+    tostring(get_consumption(input)),
+    input.fluid or "lubricant"
+  }
 
   data:extend{{
     name = input.name,
     type = "item",
     icons = {
       {
-        icon = graphics_path .. "icons/" .. (input.icon or "loader") .. suffix .. ".png",
+        icon = "__aai-loaders__/graphics/icons/" .. (input.icon or "loader") .. suffix .. ".png",
         icon_size = 64
       },
       {
-        icon = graphics_path .. "icons/" .. (input.icon or "loader") .. "_mask" .. suffix .. ".png",
+        icon = "__aai-loaders__/graphics/icons/" .. (input.icon or "loader") .. "_mask" .. suffix .. ".png",
         icon_size = 64,
         tint = input.color
       }
@@ -369,6 +390,9 @@ AAILoaders = setmetatable({loader_count = 0}, {
 
       AAILoaders.loader_count = AAILoaders.loader_count + 1
       input.count = AAILoaders.loader_count
+
+      input.fluid = "steam"
+      input.max_temperature = 150
 
       local entity = make_loader_entity(input)
       local item = make_loader_item(input)
