@@ -334,10 +334,9 @@ AAILoaders = setmetatable({loader_count = 0}, {
     rawset(self, "make_tier", function(input)
       if not input.name then
         error("Well Lubricated AAI Loader Error: name field is required.")
-        return
       end
 
-      log("Beginning to create Well Lubricated AAI Loader: " .. input.name)
+      log("Creating Well Lubricated AAI Loader: " .. input.name)
 
       if input.name == "" then
         -- Basic loader will get this name
