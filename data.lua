@@ -287,11 +287,8 @@ local function make_loader_tech(input)
     end
 
     data:extend{tech}
-
-    return data.raw.technology[name]
-  else
-    return data.raw.technology[name]
   end
+  return data.raw.technology[name]
 end
 
 local function make_loader_item(input)
@@ -336,11 +333,11 @@ AAILoaders = setmetatable({loader_count = 0}, {
   __newindex = function(self)
     rawset(self, "make_tier", function(input)
       if not input.name then
-        error("Simple AAI Loader Error: name field is required.")
+        error("Well Lubricated AAI Loader Error: name field is required.")
         return
       end
 
-      log("Beginning to create Simple AAI Loader: " .. input.name)
+      log("Beginning to create Well Lubricated AAI Loader: " .. input.name)
 
       if input.name == "" then
         -- Basic loader will get this name
@@ -351,34 +348,16 @@ AAILoaders = setmetatable({loader_count = 0}, {
 
       if not input.transport_belt then
         error("Error: no transport belt name provided; `transport_belt` field is required.")
-        return
       elseif not data.raw['transport-belt'][input.transport_belt] then
         error("Error: bad transport belt name provided; `transport_belt` field is required.")
-        return
       end
       input.transport_belt = data.raw['transport-belt'][input.transport_belt]
 
       if not input.recipe then
         error("Error: `recipe` field is required.")
-        return
       end
 
-      if not input.speed then
-        log("No speed input provided: using value from transport belt.")
-      end
-
-      if not input.color then
-        log("No color input provided: using default color.")
-        input.color = { r = 1.0, g = 1.0, b = 1.0 }
-      end
-
-      if not input.technology then
-        if not data.raw.technology[input.name] then
-          log("No technology input provided: loaders won't be avaivable to unlock.")
-        else
-          log(string.format("No `technology` field provided: loaders will be added to existing tecnology: %s.", input.name))
-        end
-      end
+      input.color = input.color or { r = 1.0, g = 1.0, b = 1.0 }
 
       if input.localise then
         input.localised_name = {
@@ -390,9 +369,6 @@ AAILoaders = setmetatable({loader_count = 0}, {
 
       AAILoaders.loader_count = AAILoaders.loader_count + 1
       input.count = AAILoaders.loader_count
-
-      input.fluid = "steam"
-      input.max_temperature = 150
 
       local entity = make_loader_entity(input)
       local item = make_loader_item(input)
