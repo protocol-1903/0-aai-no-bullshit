@@ -1,4 +1,4 @@
-local item_sounds = require("__base__.prototypes.item_sounds")
+local item_sounds = require "__base__.prototypes.item_sounds"
 
 local heating_energy = data.raw["assembling-machine"]["assembling-machine-1"] and data.raw["assembling-machine"]["assembling-machine-1"].heating_energy or nil
 
@@ -50,32 +50,32 @@ local function make_loader_entity(input)
   local localised_description = {
     "entity-description.aai-loader-lubricated-shared",
     tostring(get_consumption(input)),
-    input.fluid or "lubricant"
+    input.fluid or "lubricant",
   }
 
   custom_loaders[input.name] = input
 
-  data:extend{{
+  data:extend { {
     name = input.name,
     type = "loader-1x1",
     icons = {
       {
         icon = "__aai-loaders__/graphics/icons/" .. (input.icon or "loader") .. suffix .. ".png",
-        icon_size = 64
+        icon_size = 64,
       },
       {
         icon = "__aai-loaders__/graphics/icons/" .. (input.icon or "loader") .. "_mask" .. suffix .. ".png",
         icon_size = 64,
-        tint = input.color
-      }
+        tint = input.color,
+      },
     },
     localised_name = input.localised_name,
     localised_description = localised_description,
     icon_size = 64,
-    flags = {"placeable-neutral", "player-creation"},
+    flags = { "placeable-neutral", "player-creation" },
     minable = {
       mining_time = 0.25, -- too fast?
-      result = input.name
+      result = input.name,
     },
     max_health = 300,
     filter_count = 5,
@@ -84,12 +84,12 @@ local function make_loader_entity(input)
     resistances = {
       {
         type = "fire",
-        percent = 90
-      }
+        percent = 90,
+      },
     },
-    collision_box = { {-0.4, -0.45}	, {0.4, 0.45} },
-    selection_box = { {-0.5, -0.5}	, {0.5, 0.5} 	},
-    drawing_box = { {-0.4, -0.4}	, {0.4, 0.4} 	},
+    collision_box = { { -0.4, -0.45 }, { 0.4, 0.45 } },
+    selection_box = { { -0.5, -0.5 }, { 0.5, 0.5 } },
+    drawing_box = { { -0.4, -0.4 }, { 0.4, 0.4 } },
     animation_speed_coefficient = 32,
     container_distance = 0.75,
     belt_length = 0.5,
@@ -114,24 +114,24 @@ local function make_loader_entity(input)
         volume = 100,
         pipe_covers = table.deepcopy(pipecovers),
         pipe_connections = {
-          {position={0, 0}, direction=defines.direction.east},
-          {position={0, 0}, direction=defines.direction.west}
+          { position = { 0, 0 }, direction = defines.direction.east },
+          { position = { 0, 0 }, direction = defines.direction.west },
         },
-        filter = input.fluid or "lubricant"
+        filter = input.fluid or "lubricant",
       },
-      scale_fluid_usage = true
+      scale_fluid_usage = true,
     },
-    circuit_connector =  circuit_connector_definitions.create_vector(
+    circuit_connector = circuit_connector_definitions.create_vector(
       universal_connector_template,
       {
-        { variation = 4, main_offset = util.by_pixel(3, 2), shadow_offset = util.by_pixel(7.5, 7.5), show_shadow = false },
+        { variation = 4, main_offset = util.by_pixel(3, 2),    shadow_offset = util.by_pixel(7.5, 7.5), show_shadow = false },
         { variation = 2, main_offset = util.by_pixel(-11, -5), shadow_offset = util.by_pixel(7.5, 7.5), show_shadow = false },
         { variation = 0, main_offset = util.by_pixel(-3, -23), shadow_offset = util.by_pixel(7.5, 7.5), show_shadow = false },
         { variation = 6, main_offset = util.by_pixel(10, -17), shadow_offset = util.by_pixel(7.5, 7.5), show_shadow = false },
 
         { variation = 0, main_offset = util.by_pixel(-3, -23), shadow_offset = util.by_pixel(7.5, 7.5), show_shadow = false },
         { variation = 6, main_offset = util.by_pixel(10, -17), shadow_offset = util.by_pixel(7.5, 7.5), show_shadow = false },
-        { variation = 4, main_offset = util.by_pixel(3, 2), shadow_offset = util.by_pixel(7.5, 7.5), show_shadow = false },
+        { variation = 4, main_offset = util.by_pixel(3, 2),    shadow_offset = util.by_pixel(7.5, 7.5), show_shadow = false },
         { variation = 2, main_offset = util.by_pixel(-11, -5), shadow_offset = util.by_pixel(7.5, 7.5), show_shadow = false },
       }
     ),
@@ -139,40 +139,40 @@ local function make_loader_entity(input)
     structure = {
       direction_in = {
         sheets = {
-           {
+          {
             filename = "__aai-loaders__/graphics/entity/loader/" .. structure .. "_shadows.png",
             priority = "extra-high",
-            shift = {0.4, 0.15},
+            shift = { 0.4, 0.15 },
             width = 138,
             height = 79,
             scale = 0.5,
-            draw_as_shadow = true
+            draw_as_shadow = true,
           },
           {
             filename = "__aai-loaders__/graphics/entity/loader/" .. structure .. suffix .. ".png",
             priority = "extra-high",
-            shift = {0, -0.15},
+            shift = { 0, -0.15 },
             width = 99,
             height = 117,
-            scale = 0.5
+            scale = 0.5,
           },
           {
             filename = "__aai-loaders__/graphics/entity/loader/" .. structure .. "_tint" .. suffix .. ".png",
             priority = "extra-high",
-            shift = {0, -0.15},
+            shift = { 0, -0.15 },
             width = 99,
             height = 117,
             scale = 0.5,
-            tint = input.color
+            tint = input.color,
           },
-        }
+        },
       },
       direction_out = {
         sheets = {
           {
             filename = "__aai-loaders__/graphics/entity/loader/" .. structure .. "_shadows.png",
             priority = "extra-high",
-            shift = {0.4, 0.15},
+            shift = { 0.4, 0.15 },
             width = 138,
             height = 79,
             y = 79,
@@ -182,49 +182,49 @@ local function make_loader_entity(input)
           {
             filename = "__aai-loaders__/graphics/entity/loader/" .. structure .. suffix .. ".png",
             priority = "extra-high",
-            shift = {0, -0.15},
-            width = 99,
-            height = 117,
-            y = 117,
-            scale = 0.5
-          },
-          {
-            filename = "__aai-loaders__/graphics/entity/loader/" .. structure .. "_tint" .. suffix .. ".png",
-            priority = "extra-high",
-            shift = {0, -0.15},
+            shift = { 0, -0.15 },
             width = 99,
             height = 117,
             y = 117,
             scale = 0.5,
-            tint = input.color
-          }
-        }
+          },
+          {
+            filename = "__aai-loaders__/graphics/entity/loader/" .. structure .. "_tint" .. suffix .. ".png",
+            priority = "extra-high",
+            shift = { 0, -0.15 },
+            width = 99,
+            height = 117,
+            y = 117,
+            scale = 0.5,
+            tint = input.color,
+          },
+        },
       },
       frozen_patch_in = {
         sheet = {
           filename = "__aai-loaders__/graphics/entity/loader/frozen/" .. structure .. ".png",
           priority = "extra-high",
-          shift = {0, -0.15},
+          shift = { 0, -0.15 },
           width = 99,
           height = 117,
-          scale = 0.5
-        }
+          scale = 0.5,
+        },
       },
       frozen_patch_out = {
         sheet = {
           filename = "__aai-loaders__/graphics/entity/loader/frozen/" .. structure .. ".png",
           priority = "extra-high",
-          shift = {0, -0.15},
+          shift = { 0, -0.15 },
           width = 99,
           height = 117,
           y = 117,
-          scale = 0.5
-        }
+          scale = 0.5,
+        },
       },
-    }
-  }}
+    },
+  } }
 
-  return data.raw['loader-1x1'][input.name]
+  return data.raw["loader-1x1"][input.name]
 end
 
 local function make_loader_recipe(input)
@@ -232,7 +232,7 @@ local function make_loader_recipe(input)
 
   local recipe_template = table.deepcopy(input.recipe)
 
-  data:extend{{
+  data:extend { {
     name = recipe_template.name or input.name,
     type = "recipe",
     categories = recipe_template.categories,
@@ -241,8 +241,8 @@ local function make_loader_recipe(input)
     ingredients = recipe_template.ingredients or {},
     enabled = false,
     energy_required = recipe_template.energy_required,
-    results = {{type = "item", name = input.name, amount = 1}}
-  }}
+    results = { { type = "item", name = input.name, amount = 1 } },
+  } }
 
   return data.raw.recipe[recipe_template.name or input.name]
 end
@@ -255,7 +255,7 @@ local function make_loader_tech(input)
     local localised_description = {
       "technology-description.aai-loader-lubricated-shared",
       tostring(get_consumption(input)),
-      input.fluid or "lubricant"
+      input.fluid or "lubricant",
     }
 
     local tech = {
@@ -263,16 +263,18 @@ local function make_loader_tech(input)
       type = "technology",
       icons = {
         {
-          icon = "__aai-loaders__/graphics/technology/loader-tech-icon" .. suffix .. ".png" ,
-          icon_size = 256
+          icon = "__aai-loaders__/graphics/technology/loader-tech-icon" .. suffix .. ".png",
+          icon_size = 256,
         },
         {
           icon = "__aai-loaders__/graphics/technology/loader-tech-icon_mask" .. suffix .. ".png",
-          icon_size = 256, tint = input.color}
+          icon_size = 256,
+          tint = input.color,
+        },
       },
       order = input.order or string.format("d[loader]-a%02d[%s]", input.count, input.name),
       localised_name = input.localised_name,
-      localised_description = localised_description
+      localised_description = localised_description,
     }
 
     tech.unit = input.technology.unit
@@ -281,12 +283,12 @@ local function make_loader_tech(input)
 
     if input.fluid_technology_prerequisites then
       for _, prereq in pairs(input.fluid_technology_prerequisites) do
-        tech.prerequisites = tech.prerequisites or { }
+        tech.prerequisites = tech.prerequisites or {}
         table.insert(tech.prerequisites, prereq)
       end
     end
 
-    data:extend{tech}
+    data:extend { tech }
   end
   return data.raw.technology[name]
 end
@@ -296,22 +298,22 @@ local function make_loader_item(input)
   local localised_description = {
     "entity-description.aai-loader-lubricated-shared",
     tostring(get_consumption(input)),
-    input.fluid or "lubricant"
+    input.fluid or "lubricant",
   }
 
-  data:extend{{
+  data:extend { {
     name = input.name,
     type = "item",
     icons = {
       {
         icon = "__aai-loaders__/graphics/icons/" .. (input.icon or "loader") .. suffix .. ".png",
-        icon_size = 64
+        icon_size = 64,
       },
       {
         icon = "__aai-loaders__/graphics/icons/" .. (input.icon or "loader") .. "_mask" .. suffix .. ".png",
         icon_size = 64,
-        tint = input.color
-      }
+        tint = input.color,
+      },
     },
     localised_name = input.localised_name,
     localised_description = localised_description,
@@ -324,16 +326,16 @@ local function make_loader_item(input)
     drop_sound = item_sounds.mechanical_inventory_move,
     inventory_move_sound = item_sounds.mechanical_inventory_move,
     color_hint = data.raw.item[input.transport_belt.name].color_hint,
-  }}
+  } }
 
   return data.raw.item[input.name]
 end
 
-AAILoaders = setmetatable({loader_count = 0}, {
+AAILoaders = setmetatable({ loader_count = 0 }, {
   __newindex = function(self)
     rawset(self, "make_tier", function(input)
       if not input.name then
-        error("Well Lubricated AAI Loader Error: name field is required.")
+        error "Well Lubricated AAI Loader Error: name field is required."
       end
 
       log("Creating Well Lubricated AAI Loader: " .. input.name)
@@ -346,14 +348,14 @@ AAILoaders = setmetatable({loader_count = 0}, {
       end
 
       if not input.transport_belt then
-        error("Error: no transport belt name provided; `transport_belt` field is required.")
-      elseif not data.raw['transport-belt'][input.transport_belt] then
-        error("Error: bad transport belt name provided; `transport_belt` field is required.")
+        error "Error: no transport belt name provided; `transport_belt` field is required."
+      elseif not data.raw["transport-belt"][input.transport_belt] then
+        error "Error: bad transport belt name provided; `transport_belt` field is required."
       end
-      input.transport_belt = data.raw['transport-belt'][input.transport_belt]
+      input.transport_belt = data.raw["transport-belt"][input.transport_belt]
 
       if not input.recipe then
-        error("Error: `recipe` field is required.")
+        error "Error: `recipe` field is required."
       end
 
       input.color = input.color or { r = 1.0, g = 1.0, b = 1.0 }
@@ -361,7 +363,7 @@ AAILoaders = setmetatable({loader_count = 0}, {
       if input.localise then
         input.localised_name = {
           "aai-loader.loader-name",
-          input.transport_belt.localised_name or {"entity-name." .. input.transport_belt.name}
+          input.transport_belt.localised_name or { "entity-name." .. input.transport_belt.name },
         }
       end
       --refine the escape clauses some more? add validation to the input beyond it's existance?
@@ -376,11 +378,11 @@ AAILoaders = setmetatable({loader_count = 0}, {
 
       if tech and recipe then
         tech.effects = tech.effects or {}
-        table.insert(tech.effects, {type="unlock-recipe", recipe=recipe.name})
+        table.insert(tech.effects, { type = "unlock-recipe", recipe = recipe.name })
       end
 
-      return {loader=entity, item=item, recipe=recipe, technology=tech}
+      return { loader = entity, item = item, recipe = recipe, technology = tech }
     end)
     setmetatable(AAILoaders, nil)
-  end
+  end,
 })
